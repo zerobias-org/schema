@@ -30,8 +30,7 @@ constraints, viewProperties, validation errors) live in the repo
     "catalog.yml", "README.md"
   ],
   "dependencies": {
-    "@zerobias-com/schema-zerobias-zerobias-platform": "*",
-    "@auditlogic/schema-zerobias-zerobias-base": "*",
+    "@auditlogic/schema-zerobias-zerobias-base": "*",   // depends on platform itself
     "@zerobias-org/product-<v>-<c>": "*"         // the catalog entry this
                                                  // schema describes (suite
                                                  // pkg for umbrella schemas)
