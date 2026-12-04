@@ -308,10 +308,11 @@ reuse order). Non-negotiables:
 
 - Never hand-edit `version` after creation — CI owns bumps (new packages
   start at `1.0.0`).
-- `dependencies`: `@zerobias-com/schema-zerobias-zerobias-platform` +
-  `@auditlogic/schema-zerobias-zerobias-base` (both `*`), plus the
+- `dependencies`: `@auditlogic/schema-zerobias-zerobias-base` plus the
   catalog package the schema describes (`@zerobias-org/product-<v>-<p>`,
-  or the suite package for a suite-level umbrella schema).
+  or the suite package for a suite-level umbrella schema), both `*`. Do
+  not add `@zerobias-com/schema-zerobias-zerobias-platform`: base already
+  depends on it.
 - `zerobias.package` MUST equal the dot-joined directory path + `.schema`;
   `zerobias.imports` lists `zerobias.zerobias.platform.schema` +
   `zerobias.zerobias.base.schema`.
@@ -632,10 +633,9 @@ promote later; that is the default even for zb.
 
 When you do edit base:
 1. auditlogic/schema is not this repo: it has only `dev` and `main`, no
-   qa/uat chain, and every base PR to date targets **`main`** (#224–#230,
-   including the #228 exemplar, and the Qualification port #232). Branch
-   off `origin/main`, target `main`, and expect the merge to publish
-   `latest` — the new base is live for every consumer at once, which is
+   qa/uat chain. Base PRs target **`dev`** (branch off `origin/dev`); a
+   later `dev → main` PR promotes them. The merge to `main` publishes
+   `latest`, so the new base is live for every consumer at once, which is
    why step 2 is non-negotiable.
 2. Additive only: new interfaces/fields/enums/documents, new properties,
    new parents on existing interfaces. Never rename, remove or retype
