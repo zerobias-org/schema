@@ -91,9 +91,8 @@ cd package/{vendor}/{code} && zbb gate   # writes gate-stamp.json — commit it
 ```
 
 A new schema's `package.json` ships with `@auditlogic/schema-zerobias-zerobias-base` +
-`@zerobias-com/schema-zerobias-zerobias-platform` (both `*`) and
-`zerobias.imports: ["zerobias.zerobias.platform.schema", "zerobias.zerobias.base.schema"]`; add your
-`@zerobias-org/product-{vendor}-{code}` dependency. See [`CLAUDE.md`](CLAUDE.md) for the full
+`@zerobias-org/product-{vendor}-{code}` (both `*`) and
+`zerobias.imports: ["zerobias.zerobias.platform.schema", "zerobias.zerobias.base.schema"]`. See [`CLAUDE.md`](CLAUDE.md) for the full
 definition reference.
 
 ## Layout
