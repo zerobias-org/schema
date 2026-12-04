@@ -236,14 +236,21 @@ these steps:
    Name the vendor-neutral interfaces in the PR body. zb owners can
    promote them into base at review.
 
+### Rule: an id that points at another object is a class with a link
+
+If the source gives an id of another object (`seriesMasterId`,
+`organizerId`, `fileId`), do not store the id as a plain field. Model the
+other object as a class, and use a link to it. If base already has a link
+for that relation, use the base link.
+
 **Example: Teams meetings (task-808).** These PRs are in auditlogic/schema,
 where base lives.
 
 | PR | What it did |
 |---|---|
-| auditlogic/schema#233 | Added `MsTeamsMeeting` and `MsTeamsMeetingTranscript`. Both classes extended `Object`, because base had no meeting interface. The meeting fields and enums stayed in the Teams package. |
-| auditlogic/schema#236 | Added the base interfaces `Meeting`, `MeetingSeries` and `MeetingTranscript`, with their fields and enums. `Account` got the reverse links. |
-| auditlogic/schema#237 | Changed the Teams classes to extend `Meeting` and `MeetingTranscript`. Added `MsTeamsMeetingSeries` on `MeetingSeries`. Removed the Teams fields and enums that base now supplies. The class ids did not change. |
+| auditlogic/schema#233 | Added `MsTeamsMeeting` and `MsTeamsMeetingTranscript`. Both classes extended `Object`, because base had no meeting interface. The meeting fields and enums stayed in the Teams package. `seriesMasterId` was a plain field. |
+| auditlogic/schema#236 | Added the base interfaces `Meeting`, `MeetingSeries` and `MeetingTranscript`, with their fields and enums. `Meeting.series` is a link to `MeetingSeries`. `Account` got the reverse links. |
+| auditlogic/schema#237 | Changed the Teams classes to extend `Meeting` and `MeetingTranscript`. Added `MsTeamsMeetingSeries` on `MeetingSeries`. Removed the Teams fields and enums that base now supplies, `seriesMasterId` included. The class ids did not change. |
 
 A meeting is not specific to Teams. The question in step 1 finds this
 before the first PR. In this repo, the same need gives
