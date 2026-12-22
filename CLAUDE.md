@@ -792,14 +792,10 @@ use the slot's identity).
 
 ### Dependencies
 
-The scaffolded `package.json` already depends on (both with the `*` spec):
+The scaffolded `package.json` depends on (both with the `*` spec):
 
-- `@zerobias-com/schema-zerobias-zerobias-platform` — platform schema (`Object`, `File`, `Element`, …).
-- `@auditlogic/schema-zerobias-zerobias-base` — the base interfaces/classes.
-
-Add yourself, once the catalog product exists (it should — schemas hang off a product):
-
-- `@zerobias-org/product-{vendor}-{code}` — your product package.
+- `@auditlogic/schema-zerobias-zerobias-base` — the base interfaces/classes. It depends on the platform schema (`Object`, `File`, `Element`, …) itself, so do not add `@zerobias-com/schema-zerobias-zerobias-platform`.
+- `@zerobias-org/product-{vendor}-{code}` — your product package (for a suite-level umbrella schema, change it to the suite package).
 
 `zerobias.imports` (already in the template; both are also implicit dataloader imports, but declare
 them so the dependency graph is explicit):

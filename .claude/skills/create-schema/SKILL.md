@@ -217,6 +217,47 @@ can tell you:
   `README.md` (parent chosen and why, base gaps declared, sources used).
   That section is what the user reviews at Phase 6.
 
+### Rule: use a shared base interface first
+
+A class on bare `Object` is the last choice. Before you write a class, do
+these steps:
+
+1. Ask: "Does another vendor have this object too?" For a Teams meeting,
+   ask: "Do Zoom, Google Meet or Slack have meetings?"
+2. If the answer is yes, the concept is vendor-neutral. A vendor-neutral
+   concept needs a base interface.
+3. Search base for the concept and its synonyms. Read the nearest
+   interfaces.
+4. If a base interface fits, extend it.
+5. If no base interface fits, declare `<Vendor><Concept>Base` in the
+   package (see "When base lacks something" in Phase 3). Make it extend
+   the nearest base interface. Do not edit base.
+6. Write the decision under **Decisions** in the package `README.md`.
+   Name the vendor-neutral interfaces in the PR body. zb owners can
+   promote them into base at review.
+
+### Rule: an id that points at another object is a class with a link
+
+If the source gives an id of another object (`seriesMasterId`,
+`organizerId`, `fileId`), do not store the id as a plain field. Model the
+other object as a class, and use a link to it. If base already has a link
+for that relation, use the base link.
+
+**Example: Teams meetings (task-808).** These PRs are in auditlogic/schema,
+where base lives.
+
+| PR | What it did |
+|---|---|
+| auditlogic/schema#233 | Added `MsTeamsMeeting` and `MsTeamsMeetingTranscript`. Both classes extended `Object`, because base had no meeting interface. The meeting fields and enums stayed in the Teams package. `seriesMasterId` was a plain field. |
+| auditlogic/schema#236 | Added the base interfaces `Meeting`, `MeetingSeries` and `MeetingTranscript`, with their fields and enums. `Meeting.series` is a link to `MeetingSeries`. `Account` got the reverse links. |
+| auditlogic/schema#237 | Changed the Teams classes to extend `Meeting` and `MeetingTranscript`. Added `MsTeamsMeetingSeries` on `MeetingSeries`. Removed the Teams fields and enums that base now supplies, `seriesMasterId` included. The class ids did not change. |
+
+A meeting is not specific to Teams. The question in step 1 finds this
+before the first PR. In this repo, the same need gives
+`MsTeamsMeetingBase` in the package, and zb owners promote it at review.
+Today, `Meeting`, `MeetingSeries` and `MeetingTranscript` are in base. A
+new meeting package (Zoom, for example) extends them directly.
+
 **Read base before designing.** Run `npm install` in the package first, then
 `ls node_modules/@auditlogic/schema-zerobias-zerobias-base/interfaces/`
 and READ the 3–5 interfaces nearest to each concept the package needs
@@ -267,10 +308,11 @@ reuse order). Non-negotiables:
 
 - Never hand-edit `version` after creation — CI owns bumps (new packages
   start at `1.0.0`).
-- `dependencies`: `@zerobias-com/schema-zerobias-zerobias-platform` +
-  `@auditlogic/schema-zerobias-zerobias-base` (both `*`), plus the
+- `dependencies`: `@auditlogic/schema-zerobias-zerobias-base` plus the
   catalog package the schema describes (`@zerobias-org/product-<v>-<p>`,
-  or the suite package for a suite-level umbrella schema).
+  or the suite package for a suite-level umbrella schema), both `*`. Do
+  not add `@zerobias-com/schema-zerobias-zerobias-platform`: base already
+  depends on it.
 - `zerobias.package` MUST equal the dot-joined directory path + `.schema`;
   `zerobias.imports` lists `zerobias.zerobias.platform.schema` +
   `zerobias.zerobias.base.schema`.
@@ -591,10 +633,9 @@ promote later; that is the default even for zb.
 
 When you do edit base:
 1. auditlogic/schema is not this repo: it has only `dev` and `main`, no
-   qa/uat chain, and every base PR to date targets **`main`** (#224–#230,
-   including the #228 exemplar, and the Qualification port #232). Branch
-   off `origin/main`, target `main`, and expect the merge to publish
-   `latest` — the new base is live for every consumer at once, which is
+   qa/uat chain. Base PRs target **`dev`** (branch off `origin/dev`); a
+   later `dev → main` PR promotes them. The merge to `main` publishes
+   `latest`, so the new base is live for every consumer at once, which is
    why step 2 is non-negotiable.
 2. Additive only: new interfaces/fields/enums/documents, new properties,
    new parents on existing interfaces. Never rename, remove or retype
